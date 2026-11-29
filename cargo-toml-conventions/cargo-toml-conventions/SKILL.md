@@ -1,10 +1,10 @@
 ---
 name: cargo-toml-conventions
-description: Use when creating or modifying any Cargo.toml file. Enforces dependency sorting, section ordering, workspace dependency usage, and version format conventions. MANDATORY for all Cargo.toml edits.
+description: Use when creating or modifying any Cargo.toml file. Enforces dependency sorting, section ordering, workspace dependency usage, and version format conventions; also use when asked to find the MSRV or set `rust-version`. MANDATORY for all Cargo.toml edits.
 license: MIT
 metadata:
   author: veeso
-  version: "1.0.0"
+  version: "1.1.0"
   tags:
     - rust
     - cargo
@@ -20,6 +20,7 @@ Enforces consistent Cargo.toml formatting and structure across all Rust projects
 - Creating a new Cargo.toml
 - Adding, removing, or modifying dependencies
 - Editing any section of an existing Cargo.toml
+- Finding the MSRV (`rust-version`) of a crate
 
 ## Rules
 
@@ -242,6 +243,32 @@ tls = ["dep:native-tls"]
 native-tls = { version = "0.2", optional = true }
 ```
 
+### 11. Find `rust-version` with `cargo msrv`
+
+`rust-version` is the **oldest** Rust that builds the crate. `rust-toolchain.toml` says which Rust is used for development, usually the latest one, so it is NEVER a source for `rust-version`. Neither is `rustc --version`.
+
+**When to search** (the search is slow, so not on every edit):
+
+- the Cargo.toml you are creating or modifying has no `rust-version`, neither its own nor inherited from `[workspace.package]`
+- the user asks you to find the MSRV, even if a `rust-version` is already there
+
+Otherwise keep the existing value.
+
+**How to search:**
+
+1. Comment out every existing `rust-version` line, including `[workspace.package]` and members' `rust-version.workspace = true`. If left in place, the tool takes its answer from it.
+2. Run exactly this from the crate directory (if the command is missing, `cargo install cargo-msrv --locked` first):
+
+   ```bash
+   cargo msrv find --min 1.78.0
+   ```
+
+   In a workspace sharing one `rust-version`, run it in every member directory before writing anything back, and take the highest result.
+
+3. Replace the commented line with the version it reports, or add the field if there was none. Rule 6 applies: `1.85.0` becomes `"1.85"`, `1.80.1` stays `"1.80.1"`. In a workspace, write it in `[workspace.package]` only and uncomment the members' `rust-version.workspace = true`.
+
+If the search fails, restore the commented lines and report the error. Do not guess a value.
+
 ## Quick Reference
 
 | Rule               | Check                                                                                                                     |
@@ -256,6 +283,7 @@ native-tls = { version = "0.2", optional = true }
 | Key order          | versioned: version > default-features > features > optional; inherited: workspace > features > optional                   |
 | `default-features` | Set `false` where the version is declared (member crate or `[workspace.dependencies]`); never in a member's inherited dep |
 | `dep:` syntax      | Features enabling optional deps use `dep:crate_name`                                                                      |
+| `rust-version`     | Found with `cargo msrv find --min 1.78.0` (field commented out first), only when unknown or asked                         |
 
 ## Common Mistakes
 
@@ -270,3 +298,6 @@ native-tls = { version = "0.2", optional = true }
 - Enabling optional deps in features without `dep:` prefix (leaks implicit feature names)
 - Putting `features` before `version` in inline tables
 - Adding `default-features = false` on a dependency whose defaults you actually want
+- Copying `rust-version` from the `rust-toolchain.toml` channel
+- Running `cargo msrv find` while `rust-version` is still set in Cargo.toml
+- Searching for the MSRV again on an edit when `rust-version` is already known and nobody asked
