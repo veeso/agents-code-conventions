@@ -16,6 +16,7 @@ A coding agent skill that enforces consistent Cargo.toml formatting and structur
 | Inline table key order     | versioned: version > default-features > features > optional; inherited: workspace > features > optional           |
 | `default-features = false` | Set where the version is declared (member crate or `[workspace.dependencies]`); never in a member's inherited dep |
 | `dep:` syntax              | Features enabling optional deps use `dep:crate_name`                                                              |
+| `rust-version`             | Found with `cargo msrv find`, never copied from `rust-toolchain.toml`; only when unknown or asked                 |
 
 ## Installation
 
