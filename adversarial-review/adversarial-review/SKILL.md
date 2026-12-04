@@ -4,7 +4,7 @@ description: ALWAYS use this skill when the user asks for an adversarial review.
 license: MIT
 metadata:
   author: veeso
-  version: "3.0.0"
+  version: "4.0.0"
   tags:
     - review
     - code-review
@@ -20,8 +20,9 @@ that returns "looks good" must show the work that earned it.
 
 The review runs as a loop. An independent reviewer reviews the change, an
 independent fixer fixes every finding, the fixes are committed, and a fresh
-reviewer reviews again, until a review comes back clean or the round limit is
-reached. At the end all fix commits are squashed into the reviewed commit.
+reviewer reviews again, until a review finds 0 Blockers and 0 Majors. There is
+no round limit. At the end all fix commits are squashed into the reviewed
+commit.
 
 **Violating the letter of these rules is violating the spirit of them.**
 
@@ -75,8 +76,7 @@ reviewer and fixer verbatim.
    the actual base branch.
 5. Record the **reviewed commit**: `REVIEWED_SHA="$(git rev-parse HEAD)"`.
    This is the commit all fixes are squashed into at the end.
-6. Set the round limit: **5**, unless the user gives another value.
-7. Create a session directory outside the repository with `mktemp -d` to keep
+6. Create a session directory outside the repository with `mktemp -d` to keep
    each round's report and fixer summary. Never write review files inside the
    repository.
 
@@ -91,9 +91,9 @@ Set `round=1`, then repeat:
    verbatim. Never give it implementation history, author rationale, earlier
    rounds' reports, your own conclusions, explanations of design choices, or
    suggested findings. Save its report to the session directory.
-2. **Exit if clean.** If every section of the report (Blocker, Major, Minor,
-   Nit, Scope) is "None.", stop the loop and go to
-   [Step 3](#step-3-squash-the-fixes).
+2. **Exit if clean.** If the Blocker and Major sections of the report are both
+   "None.", stop the loop and go to [Step 3](#step-3-squash-the-fixes).
+   Findings in the other sections do not start another round.
 3. **Fix.** Dispatch a fresh fixer. Give it the report verbatim and complete,
    the one-sentence intent, the scope source, the user's scope instructions,
    and these rules:
@@ -122,8 +122,7 @@ Set `round=1`, then repeat:
    git commit -m "fix: review round $round"
    ```
 
-5. **Next round.** If `round` equals the round limit, stop the loop. Otherwise
-   increment `round` and go back to 1.
+5. **Next round.** Increment `round` and go back to 1.
 
 Never push during the loop.
 
@@ -149,12 +148,12 @@ force push.
 
 Tell the user:
 
-- how many rounds ran and why the loop stopped: clean review, round limit
-  reached, or a fixer that changed nothing;
+- how many rounds ran and why the loop stopped: 0 Blockers and 0 Majors, or a
+  fixer that changed nothing;
 - each round's finding count per severity;
 - every finding the fixers skipped, with their proof, verbatim;
-- if the loop did not end on a clean review, the last reviewer report
-  **verbatim and complete**, and that the last fixes were not re-reviewed;
+- the last reviewer report **verbatim and complete**, stating that its findings
+  are unfixed;
 - the path of the session directory holding every report and fixer summary.
 
 Do not summarize, re-rank, or dismiss findings in this report.
@@ -311,6 +310,6 @@ rules above.
 | "Worth asking the author about this"        | Questions are noise. Prove a defect or drop it.                          |
 | "I can review or fix this myself"           | The orchestrator only dispatches, commits, and squashes.                 |
 | "The reviewer should see last round's list" | Every round gets a fresh reviewer with no earlier reports.               |
-| "One more round past the limit"             | The limit holds. Report what remains.                                    |
+| "Enough rounds have run, stop here"         | There is no limit. Any Blocker or Major left means another round.        |
 | "I'll summarize the remaining findings"     | Relay verbatim. Summaries are where findings disappear.                  |
 | "The branch needs a force push now"         | Ask the user first. Never force-push on your own.                        |

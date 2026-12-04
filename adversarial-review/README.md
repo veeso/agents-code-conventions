@@ -2,15 +2,15 @@
 
 A coding agent skill that runs an adversarial review of changes as a loop of
 review and fix rounds. Independent agents review and fix the change until a
-review comes back clean or the round limit is reached, then all fixes are
-squashed into the reviewed commit. It also defines what every review must
-cover and how findings must be reported.
+review finds 0 Blockers and 0 Majors, then all fixes are squashed into the
+reviewed commit. It also defines what every review must cover and how findings
+must be reported.
 
 ## What it enforces
 
 | Rule               | Description                                                                               |
 | ------------------ | ----------------------------------------------------------------------------------------- |
-| Review loop        | Review, fix, and commit `fix: review round N` until clean or 5 rounds (configurable)      |
+| Review loop        | Review, fix, and commit `fix: review round N` until 0 Blockers and 0 Majors               |
 | Independent agents | A fresh full-tool reviewer and fixer per round, on the strongest model at medium effort   |
 | No bias leakage    | Reviewers never receive author rationale, history, earlier reports, or suggested findings |
 | Strict scope       | Findings and fixes stay within the issue, ticket, or task unless the user says otherwise  |
