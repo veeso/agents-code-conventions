@@ -8,21 +8,22 @@ This is a monorepo of **Claude Code skills** that enforce language-specific codi
 
 ## Repository Structure
 
-| Directory                 | Skill(s)                                     | Language/Target                                |
-| ------------------------- | -------------------------------------------- | ---------------------------------------------- |
-| `rust-conventions/`       | `rust-conventions`, `fetch-rust-conventions` | Rust `.rs` files                               |
-| `gleam-conventions/`      | `gleam-conventions`                          | Gleam `.gleam` files                           |
-| `cargo-toml-conventions/` | `cargo-toml-conventions`                     | `Cargo.toml` files                             |
-| `js-conventions/`         | `js-conventions`                             | JavaScript `.js`, `.mjs`, `.cjs`, `.jsx` files |
-| `ts-conventions/`         | `ts-conventions`                             | TypeScript `.ts`, `.tsx` files                 |
-| `md-conventions/`         | `md-conventions`                             | Markdown `.md` files                           |
-| `zizmor-conventions/`     | `zizmor-conventions`                         | GitHub Actions workflows / `action.yml`        |
-| `pr-conventions/`         | `pr-conventions`                             | Pull requests (`gh pr create`)                 |
-| `issue-conventions/`      | `issue-conventions`                          | Issues (`gh issue create`)                     |
-| `conventional-commits/`   | `conventional-commits`                       | Git commits (`git commit`)                     |
-| `adversarial-review/`     | `adversarial-review`                         | Adversarial review of changes / PRs            |
-| `plan-implementation/`    | `plan-implementation`                        | Implementation plans (superpowers-based)       |
-| `rebase/`                 | `rebase`                                     | Rebases and conflict resolution (`git rebase`) |
+| Directory                  | Skill(s)                                     | Language/Target                                |
+| -------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| `rust-conventions/`        | `rust-conventions`, `fetch-rust-conventions` | Rust `.rs` files                               |
+| `gleam-conventions/`       | `gleam-conventions`                          | Gleam `.gleam` files                           |
+| `cargo-toml-conventions/`  | `cargo-toml-conventions`                     | `Cargo.toml` files                             |
+| `js-conventions/`          | `js-conventions`                             | JavaScript `.js`, `.mjs`, `.cjs`, `.jsx` files |
+| `ts-conventions/`          | `ts-conventions`                             | TypeScript `.ts`, `.tsx` files                 |
+| `md-conventions/`          | `md-conventions`                             | Markdown `.md` files                           |
+| `zizmor-conventions/`      | `zizmor-conventions`                         | GitHub Actions workflows / `action.yml`        |
+| `pr-conventions/`          | `pr-conventions`                             | Pull requests (`gh pr create`)                 |
+| `issue-conventions/`       | `issue-conventions`                          | Issues (`gh issue create`)                     |
+| `conventional-commits/`    | `conventional-commits`                       | Git commits (`git commit`)                     |
+| `adversarial-review/`      | `adversarial-review`                         | Adversarial review of changes / PRs            |
+| `plan-implementation/`     | `plan-implementation`                        | Implementation plans (superpowers-based)       |
+| `rebase/`                  | `rebase`                                     | Rebases and conflict resolution (`git rebase`) |
+| `structuring-mobile-apps/` | `structuring-mobile-apps`                    | Native iOS and Android app architecture        |
 
 ## How Skills Work
 
