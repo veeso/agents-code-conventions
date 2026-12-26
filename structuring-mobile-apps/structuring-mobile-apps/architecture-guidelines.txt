@@ -1,0 +1,76 @@
+Choose the smallest owner
+
+- Put a screen, its state holder, local UI elements and feature-specific logic
+  together, for example Features/Trips or feature.trips. Split a large feature
+  by responsibility. Avoid app-wide Models, Views and Controllers directories.
+- Keep one primary responsibility per file. Keep tiny private helpers with
+  their owner. Promote a UI component when another feature actually uses it.
+- The app root wires dependencies, routes and lifecycle events. A destination
+  receives data or an identifier and emits actions. Let the parent coordinate
+  navigation across features instead of importing another feature's internals.
+- Put reusable rules and value types under a domain name, such as Fares.
+  Pass time, policy and input data explicitly. Keep database, network, device
+  and preference access in adapters. Reuse the project's data layer; introduce
+  an interface only at a boundary that needs substitution or isolation.
+- Keep one source of truth. Distinguish temporary UI state, restorable screen
+  state and durable user data. Pass values down and events up. Derive display
+  values rather than keeping synchronized copies in multiple screens.
+
+Choose a build boundary
+
+- Start with folders or language packages. They help discovery but cannot
+  enforce a dependency graph. Extract a library when separate targets need
+  the same rules or a specific dependency must be excluded from a consumer.
+  Reuse an existing library when it already owns those rules.
+- App and platform adapters may depend on domain code. Domain code must build
+  without UI, app lifecycle or platform storage. Expose only what its callers
+  use. Keep indexes, decoding details and algorithms internal. Avoid a module
+  per screen or an unbounded shared utilities module.
+- Share platform-specific code between platform consumers separately from
+  pure rules. Keep target-specific resources with their consumers. Check
+  resource names, default values, persisted keys and fallback behavior.
+
+iOS and SwiftUI
+
+- Use private @State for local ownership, bindings for edits and explicit
+  inputs for reads. Use an observable model for coordinated state or async
+  work when the deployment target supports it. Scope it to the owning view
+  or scene. Do not require a view model for every view.
+- For an enforced domain boundary use a local Swift package with a library
+  target and host tests. Link the product to each consumer. Keep SwiftUI,
+  WidgetKit, App Group access and routing in Apple targets. Resolve app assets
+  from the caller's bundle and package assets from Bundle.module.
+- Update the project's source of truth for target membership. Run swift test
+  in the package, then build the app and extensions and run the Xcode tests.
+
+Android and Jetpack Compose
+
+- Group code in feature packages. Hoist state to the lowest common owner.
+  Use remember for transient UI and rememberSaveable for small restorable
+  values. Scope a ViewModel to the screen or navigation graph for screen
+  logic. Collect its StateFlow with collectAsStateWithLifecycle at the route;
+  pass immutable state and callbacks into reusable composables.
+- Use a Kotlin/JVM Gradle library for pure rules. Keep Context, resources,
+  DataStore, Room, workers and Glance in Android modules. Prefer implementation
+  dependencies and internal declarations. Use an Android library only when
+  the module needs Android APIs or resources.
+- Register new modules in Gradle settings and wire consuming variants. Run
+  local JVM tests, assemble affected variants and run relevant instrumented
+  tests for persistence, recreation, navigation and widgets.
+
+Example: next departure
+
+A timetable screen and widget both show the next train. Put the rule that
+selects a departure from a list at a given instant in the timetable domain.
+The app reads the full timetable; the widget reads a small snapshot. Each
+supplies departures and time to the same rule. The screen owns its expanded
+rows. The platform adapter owns the saved station. Test the cutoff instant
+without a device, then check both consumers with the same station and clock.
+If only the screen uses an expanded-row animation, leave it in the feature.
+
+Migration checks
+
+Run the existing behavior tests before moving code. Move pure tests with the
+rules; keep bundle, persistence and lifecycle checks with their hosts. Ensure
+the normal local and CI commands still discover both groups. Verify the same
+inputs give the same outputs after extraction. Report any untested consumer.
