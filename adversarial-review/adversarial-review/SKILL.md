@@ -4,7 +4,7 @@ description: ALWAYS use this skill when the user asks for an adversarial review.
 license: MIT
 metadata:
   author: veeso
-  version: "4.0.0"
+  version: "4.1.0"
   tags:
     - review
     - code-review
@@ -21,8 +21,8 @@ that returns "looks good" must show the work that earned it.
 The review runs as a loop. An independent reviewer reviews the change, an
 independent fixer fixes every finding, the fixes are committed, and a fresh
 reviewer reviews again, until a review finds 0 Blockers and 0 Majors. There is
-no round limit. At the end all fix commits are squashed into the reviewed
-commit.
+no round limit. A fresh fixer then removes unjustified growth before the
+orchestrator squashes the remaining fixes into the reviewed commit.
 
 **Violating the letter of these rules is violating the spirit of them.**
 
@@ -92,7 +92,7 @@ Set `round=1`, then repeat:
    rounds' reports, your own conclusions, explanations of design choices, or
    suggested findings. Save its report to the session directory.
 2. **Exit if clean.** If the Blocker and Major sections of the report are both
-   "None.", stop the loop and go to [Step 3](#step-3-squash-the-fixes).
+   "None.", stop the loop and go to [Step 3](#step-3-justify-the-growth).
    Findings in the other sections do not start another round.
 3. **Fix.** Dispatch a fresh fixer. Give it the report verbatim and complete,
    the one-sentence intent, the scope source, the user's scope instructions,
@@ -112,10 +112,10 @@ Set `round=1`, then repeat:
    - end with one line per finding: fixed, or skipped with the proof.
 
    Save its summary to the session directory.
-4. **Commit.** Check `git status`. If the fixer changed nothing, stop the loop:
-   the remaining findings are unfixed. Otherwise stage the fixer's changes and
-   commit them with exactly this message, following the repository's signing
-   configuration:
+4. **Commit.** Check `git status`. If the fixer changed nothing, stop the loop
+   and go to [Step 3](#step-3-justify-the-growth). Otherwise stage its changes
+   and commit them with exactly this message, following the repository's
+   signing configuration:
 
    ```bash
    git add -A
@@ -126,10 +126,36 @@ Set `round=1`, then repeat:
 
 Never push during the loop.
 
-## Step 3: Squash the Fixes
+## Step 3: Justify the Growth
 
-If at least one `fix: review round` commit exists, squash all of them into the
-reviewed commit, keeping its message and author:
+If no round made a commit, go straight to [Step 5](#step-5-report-to-the-user).
+Otherwise record `git diff --shortstat "$REVIEWED_SHA" HEAD` and dispatch a
+fresh fixer with the reviewed SHA, intent, scope, reports, and these rules:
+
+1. Reassess the cumulative `git diff "$REVIEWED_SHA" HEAD` even if the net
+   line count fell. Only edit changes introduced by the rounds. A reviewer
+   requesting a change does not justify its size.
+2. For each addition, name the concrete in-scope fix or improvement that
+   would be lost without it. For tests, name the failure that would otherwise
+   go undetected. Check both the original suite and the other rounds' tests.
+3. Remove anything you cannot justify. If a smaller change preserves the
+   benefit, make it. For example, keep a necessary guard and drop the
+   speculative abstraction around it. Delete redundant tests and merge
+   overlapping cases while preserving every distinct assertion.
+4. Follow repository conventions. After edits, verify that each fix still
+   holds and rerun the build, linter, formatter, and affected tests. Leave
+   edits uncommitted. Report what you removed, what each remaining addition
+   contributes, why a smaller change would fall short, which final findings
+   cleanup resolved, and how you verified the result.
+
+Save the summary in the session directory. If cleanup breaks a fix or check,
+have the fixer correct it before proceeding. Stage only the verified cleanup
+and record `git diff --cached --shortstat "$REVIEWED_SHA"`.
+
+## Step 4: Squash the Fixes
+
+Squash the round commits and staged cleanup into the reviewed commit, keeping
+its message and author:
 
 ```bash
 git reset --soft "$REVIEWED_SHA"
@@ -144,7 +170,7 @@ branch now needs a force push and wait for their approval; never force-push on
 your own. A general permission to push given earlier is not approval for a
 force push.
 
-## Step 4: Report to the User
+## Step 5: Report to the User
 
 Tell the user:
 
@@ -152,8 +178,10 @@ Tell the user:
   fixer that changed nothing;
 - each round's finding count per severity;
 - every finding the fixers skipped, with their proof, verbatim;
-- the last reviewer report **verbatim and complete**, stating that its findings
-  are unfixed;
+- the review's additions and deletions before and after cleanup, what was
+  removed, why the remaining growth is necessary, and verification results;
+- the last reviewer report **verbatim and complete**, noting separately which
+  findings cleanup resolved and which remain unfixed;
 - the path of the session directory holding every report and fixer summary.
 
 Do not summarize, re-rank, or dismiss findings in this report.
